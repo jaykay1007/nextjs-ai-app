@@ -38,18 +38,34 @@ const tools = {
       location: z.string().describe("The location to get the weather for"),
     }),
     execute: async ({ location }) => {
-      // const response = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${location}&appid=${process.env.OPENWEATHERMAP_API_KEY}`);
-      // const data = await response.json();
-      // return data;
-      if (location === "Erode") {
-        return "It is sunny in Erode 80F";
-      } else if (location === "Chennai") {
-        return "It is rainy in Chennai 70F";
-      } else if (location === "Bangalore") {
-        return "It is cloudy in Bangalore 60F";
-      } else {
-        return "Location not found";
+      const apiKey = process.env.WEATHERAPI_API_KEY;
+      if (!apiKey) {
+        throw new Error("Missing WEATHERAPI_API_KEY environment variable");
       }
+
+      const url = new URL("https://api.weatherapi.com/v1/current.json");
+      url.searchParams.set("key", apiKey);
+      url.searchParams.set("q", location);
+      url.searchParams.set("aqi", "no");
+
+      const response = await fetch(url.toString());
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        const message = data?.error?.message || "Failed to fetch weather";
+        throw new Error(message);
+      }
+
+      const city = data?.location?.name ?? location;
+      const region = data?.location?.region;
+      const country = data?.location?.country;
+      const condition = data?.current?.condition?.text;
+      const tempC = data?.current?.temp_c;
+      const feelsLikeC = data?.current?.feelslike_c;
+      const humidity = data?.current?.humidity;
+
+      const place = [city, region, country].filter(Boolean).join(", ");
+      return `Current weather in ${place}: ${condition ?? "N/A"}, ${tempC ?? "N/A"}°C (feels like ${feelsLikeC ?? "N/A"}°C), humidity ${humidity ?? "N/A"}%.`;
     },
   }),
 };

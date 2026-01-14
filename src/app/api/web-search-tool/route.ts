@@ -24,7 +24,7 @@ const result = streamText({
     tools,
     stopWhen:stepCountIs(2),
 })
-return result.toUIMessageStreamResponse();
+return result.toUIMessageStreamResponse({sendSources:true});
 } catch (error) {
     console.error('Error:', error);
     return Response.json({error: 'Failed to generate text'}, {status: 500});

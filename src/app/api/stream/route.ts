@@ -1,14 +1,14 @@
 import {streamText} from 'ai';
 // import {openai} from '@ai-sdk/openai';
-// import { anthropic } from '@ai-sdk/anthropic';
-import { google } from '@ai-sdk/google';
+import { anthropic } from '@ai-sdk/anthropic';
+// import { google } from '@ai-sdk/google';
 export async function POST(req: Request) {
     try {
     const {prompt} = await req.json();
     const result = streamText({
         // model: openai("gpt-4.1-nano"), 
-        // model: anthropic('claude-3-5-haiku-20241022'),
-        model: google('gemini-2.0-flash-lite'),
+        model: anthropic('claude-3-5-haiku-20241022'),
+        // model: google('gemini-2.5-pro'),
         prompt,
     });
     result.usage.then((usage)=>{

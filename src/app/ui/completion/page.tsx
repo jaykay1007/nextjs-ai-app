@@ -1,16 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import { ChatLayout, ChatBubble, ChatInput } from "@/components/ui";
 
 export default function Completion() {
   const [prompt, setPrompt] = useState("");
   const [completion, setCompletion] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!prompt.trim()) return;
     setLoading(true);
     setError(null);
+    const currentPrompt = prompt;
     setPrompt("");
     try {
       const response = await fetch("/api/completion", {
@@ -18,45 +22,50 @@ export default function Completion() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ prompt }),
+        body: JSON.stringify({ prompt: currentPrompt }),
       });
       const data = await response.json();
       if (!response.ok) {
         throw new Error(data.error || "Failed to generate text");
       }
       setCompletion(data.text);
-    } catch (error) {
+    } catch (err) {
       setError(
-        error instanceof Error ? error.message : "An unknown error occurred"
+        err instanceof Error ? err.message : "An unknown error occurred"
       );
     } finally {
       setLoading(false);
     }
   };
+
   return (
-    <div className="flex flex-col gap-4 max-w-lg mx-auto stretch">
-      {loading && <p>Loading...</p>}
-      {completion && <p>{completion}</p>}
-      {error && <p className="text-red-500">{error}</p>}
-      {/* <h1>Completion</h1> */}
-      <form
-        className="flex gap-2 fixed bottom-0 w-full max-w-lg mx-auto p-4"
-        onSubmit={handleSubmit}
-      >
-        <input
-          placeholder="how can i help you?"
-          className="border border-gray-300 rounded-md px-2 py-1"
+    <ChatLayout
+      title="Text Completion"
+      description="Generate text completions from your prompts"
+      isLoading={loading}
+      isEmpty={!completion && !loading && !error}
+      emptyStateMessage="Enter a prompt to generate a text completion. Try: 'Explain quantum computing in simple terms'"
+      footer={
+        <ChatInput
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
+          onSubmit={handleSubmit}
+          placeholder="Enter a prompt..."
+          isLoading={loading}
+          submitLabel="Generate"
         />
-        <button
-          type="submit"
-          disabled={loading}
-          className="bg-blue-500 text-white px-2 py-1"
-        >
-          Ask
-        </button>
-      </form>
-    </div>
+      }
+    >
+      {error && (
+        <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl text-red-700 dark:text-red-300 text-sm">
+          {error}
+        </div>
+      )}
+      {completion && (
+        <ChatBubble role="assistant">
+          {completion}
+        </ChatBubble>
+      )}
+    </ChatLayout>
   );
 }

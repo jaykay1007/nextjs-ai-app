@@ -1,108 +1,145 @@
 "use client";
+
 import { useState } from "react";
-import { experimental_useObject as useObject } from "@ai-sdk/react";
+import Link from "next/link";
+
 export default function StructuredEnum() {
   const [text, setText] = useState("");
-const [sentiment, setSentiment] = useState("");
-const [isLoading, setIsLoading] = useState(false);
-const [error, setError] = useState<string | null>(null);
- 
-const analyzeSentiment = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setText("");
-  setIsLoading(true);
-  try {
-    const response = await fetch("/api/structured-enum", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ text }),
-    });
-    const data = await response.json();
-    setSentiment(data);
-  } catch (error) {
-    setError(error instanceof Error ? error.message : "An error occurred");
-  } finally {
-    setIsLoading(false);
-  }
-};
+  const [sentiment, setSentiment] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
+  const analyzeSentiment = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!text.trim()) return;
+    const currentText = text;
+    setText("");
+    setIsLoading(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/structured-enum", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: currentText }),
+      });
+      if (!response.ok) throw new Error("Failed to analyze sentiment");
+      const data = await response.json();
+      setSentiment(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "An error occurred");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const getSentimentConfig = () => {
+    switch (sentiment) {
+      case "positive":
+        return { color: "from-green-500 to-emerald-600", bg: "bg-green-100 dark:bg-green-900/30", text: "text-green-600 dark:text-green-400", label: "Positive", emoji: "😀" };
+      case "negative":
+        return { color: "from-red-500 to-rose-600", bg: "bg-red-100 dark:bg-red-900/30", text: "text-red-600 dark:text-red-400", label: "Negative", emoji: "😔" };
+      case "neutral":
+        return { color: "from-gray-500 to-slate-600", bg: "bg-gray-100 dark:bg-gray-900/30", text: "text-gray-600 dark:text-gray-400", label: "Neutral", emoji: "😐" };
+      default:
+        return null;
+    }
+  };
+
+  const config = getSentimentConfig();
 
   return (
-    <div className="flex flex-col w-full max-w-2xl px-4 pt-12 pb-28 mx-auto gap-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Sentiment Analyzer</h1>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">Enter a text and get sentiment analysis.</p>
-      </div>
-      {error && (
-        <div className="rounded-md border border-red-200 bg-red-50 text-red-700 p-3">
-          {error}
-        </div>  
-      )}
-      {isLoading && (
-        <div className="mb-2">
-          <div className="flex items-center text-zinc-600 dark:text-zinc-300">
-            <div role="status">
-              <svg
-                aria-hidden="true"
-                className="w-4 h-4 me-2 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600"
-                viewBox="0 0 100 101"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
-                  fill="currentColor"
-                />
-                <path
-                  d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
-                  fill="currentFill"
-                />
+    <div className="flex flex-col h-screen bg-zinc-50 dark:bg-zinc-950">
+      {/* Header */}
+      <header className="sticky top-0 z-10 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-sm border-b border-zinc-200 dark:border-zinc-800">
+        <div className="max-w-3xl mx-auto px-4 py-4">
+          <div className="flex items-center gap-3">
+            <Link href="/" className="p-2 -ml-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors" aria-label="Back to home">
+              <svg className="w-5 h-5 text-zinc-600 dark:text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
               </svg>
-              <span className="sr-only">Loading...</span>
+            </Link>
+            <div>
+              <h1 className="text-lg font-semibold text-zinc-900 dark:text-white">Sentiment Analysis</h1>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">Analyze text sentiment using enum-constrained output</p>
             </div>
-            Analyzing Sentiment
           </div>
         </div>
-      )}
-      {sentiment && (
-        <div className="rounded-lg border border-zinc-200 bg-white dark:bg-zinc-900 p-4 shadow-sm">
-         {sentiment==="positive" && <p className="text-green-500">Positive 😀</p>}
-         {sentiment==="negative" && <p className="text-red-500">Negative 😭</p>}
-         {sentiment==="neutral" && <p className="text-gray-500">Neutral 😐</p>}
-        </div>
-      )}
-      <form
-        onSubmit={analyzeSentiment}
-        className="fixed bottom-0 w-full max-w-2xl mx-auto left-0 right-0 p-4 bg-zinc-100"
-      >
-        <div className="flex items-center gap-2">
-          <input
-            type="text"
-            value={text}
-            className="flex-1 dark:bg-zinc-800 bg-white p-2 border border-zinc-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zinc-200"
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Enter text"
-          />
-          {isLoading && stop && (
-            <button
-              type="button"
-              className="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-500/90 transition-all"
-              onClick={stop}
-            >
-              Stop
-            </button>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 overflow-y-auto">
+        <div className="max-w-3xl mx-auto px-4 py-6">
+          {error && (
+            <div className="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl text-red-700 dark:text-red-300 text-sm">
+              {error}
+            </div>
           )}
-          <button
-            className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-500/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            type="submit"
-            disabled={isLoading || !text}
-          >
-            {isLoading ? "Analyzing..." : "Analyze Sentiment"}
-          </button>
+
+          {!sentiment && !isLoading && (
+            <div className="flex flex-col items-center justify-center h-[50vh] text-center">
+              <div className="w-20 h-20 mb-4 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+                <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <h2 className="text-xl font-semibold text-zinc-900 dark:text-white mb-2">Analyze Sentiment</h2>
+              <p className="text-zinc-500 dark:text-zinc-400 max-w-sm">
+                Enter any text to determine if the sentiment is positive, negative, or neutral
+              </p>
+            </div>
+          )}
+
+          {isLoading && (
+            <div className="flex flex-col items-center justify-center h-[50vh]">
+              <div className="w-32 h-32 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center animate-pulse">
+                <svg className="w-16 h-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <p className="mt-4 text-zinc-500 dark:text-zinc-400">Analyzing sentiment...</p>
+            </div>
+          )}
+
+          {sentiment && config && !isLoading && (
+            <div className="flex flex-col items-center justify-center h-[50vh]">
+              <div className={`w-40 h-40 rounded-full bg-gradient-to-br ${config.color} flex items-center justify-center shadow-xl`}>
+                <span className="text-6xl">{config.emoji}</span>
+              </div>
+              <div className={`mt-6 px-6 py-3 ${config.bg} rounded-full`}>
+                <span className={`text-xl font-semibold ${config.text}`}>{config.label}</span>
+              </div>
+              <p className="mt-4 text-zinc-500 dark:text-zinc-400 text-center max-w-sm">
+                The text sentiment has been classified as {config.label.toLowerCase()}
+              </p>
+            </div>
+          )}
         </div>
-      </form>
+      </main>
+
+      {/* Input Area */}
+      <footer className="sticky bottom-0 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-sm border-t border-zinc-200 dark:border-zinc-800">
+        <div className="max-w-3xl mx-auto px-4 py-4">
+          <form onSubmit={analyzeSentiment} className="flex items-end gap-3">
+            <div className="flex-1">
+              <input
+                type="text"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="Enter text to analyze (e.g., I love this product!)"
+                disabled={isLoading}
+                className="w-full px-4 py-3 bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-600 rounded-xl text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={isLoading || !text.trim()}
+              className="px-6 py-3 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-medium rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isLoading ? "Analyzing..." : "Analyze"}
+            </button>
+          </form>
+        </div>
+      </footer>
     </div>
   );
 }

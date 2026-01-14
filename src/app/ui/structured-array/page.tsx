@@ -1,7 +1,10 @@
 "use client";
+
 import { useState } from "react";
 import { experimental_useObject as useObject } from "@ai-sdk/react";
 import { pokemonSchemaArray } from "@/app/api/structured-array/schema";
+import Link from "next/link";
+
 export default function StructuredArray() {
   const [pokemon, setPokemon] = useState("");
 
@@ -12,100 +15,129 @@ export default function StructuredArray() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    submit({
-      pokemon,
-    });
+    if (!pokemon.trim()) return;
+    submit({ pokemon });
     setPokemon("");
   };
 
   return (
-    <div className="flex flex-col w-full max-w-2xl px-4 pt-12 pb-28 mx-auto gap-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Recipe Generator</h1>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">Enter a dish and get ingredients and step-by-step instructions.</p>
-      </div>
-      {error && (
-        <div className="rounded-md border border-red-200 bg-red-50 text-red-700 p-3">
-          {error.message}
-        </div>
-      )}
-      {isLoading && (
-        <div className="mb-2">
-          <div className="flex items-center text-zinc-600 dark:text-zinc-300">
-            <div role="status">
-              <svg
-                aria-hidden="true"
-                className="w-4 h-4 me-2 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600"
-                viewBox="0 0 100 101"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
-                  fill="currentColor"
-                />
-                <path
-                  d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
-                  fill="currentFill"
-                />
+    <div className="flex flex-col h-screen bg-zinc-50 dark:bg-zinc-950">
+      {/* Header */}
+      <header className="sticky top-0 z-10 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-sm border-b border-zinc-200 dark:border-zinc-800">
+        <div className="max-w-3xl mx-auto px-4 py-4">
+          <div className="flex items-center gap-3">
+            <Link href="/" className="p-2 -ml-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors" aria-label="Back to home">
+              <svg className="w-5 h-5 text-zinc-600 dark:text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
               </svg>
-              <span className="sr-only">Loading...</span>
+            </Link>
+            <div>
+              <h1 className="text-lg font-semibold text-zinc-900 dark:text-white">Pokemon Generator</h1>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">Generate structured array data with Zod schema</p>
             </div>
-            Generating recipe
           </div>
         </div>
-      )}
-      {object && object.length > 0 && (
-        <>
-          {object.map((pokemon, index) => (
-            <div key={index} className="rounded-lg border border-zinc-200 bg-white dark:bg-zinc-900 p-4 shadow-sm">
-              <h2 className="text-lg font-semibold">{pokemon?.name}</h2>
-              {pokemon?.abilities && (
-                <div className="mt-4">
-                  <h3 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Abilities</h3>
-                  <ul className="mt-2 list-disc pl-5 space-y-1">
-                    {pokemon?.abilities?.map((ability, index) => (
-                      <li key={index} className="text-zinc-800 dark:text-zinc-200">
-                        {ability}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 overflow-y-auto">
+        <div className="max-w-3xl mx-auto px-4 py-6">
+          {error && (
+            <div className="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl text-red-700 dark:text-red-300 text-sm">
+              {error.message}
             </div>
-          ))}
-        </>
-      )}
-      <form
-        onSubmit={handleSubmit}
-        className="fixed bottom-0 w-full max-w-2xl mx-auto left-0 right-0 p-4 bg-zinc-100"
-      >
-        <div className="flex items-center gap-2">
-          <input
-            type="text"
-            value={pokemon}
-            className="flex-1 dark:bg-zinc-800 bg-white p-2 border border-zinc-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zinc-200"
-            onChange={(e) => setPokemon(e.target.value)}
-            placeholder="Enter pokemon name"
-          />
-          {isLoading && stop && (
-            <button
-              type="button"
-              className="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-500/90 transition-all"
-              onClick={stop}
-            >
-              Stop
-            </button>
           )}
-          <button
-            className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-500/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            type="submit"
-            disabled={isLoading || !pokemon}
-          >
-            {isLoading ? "Generating..." : "Generate Pokemon"}
-          </button>
+
+          {(!object || object.length === 0) && !isLoading && (
+            <div className="flex flex-col items-center justify-center h-[50vh] text-center">
+              <div className="w-20 h-20 mb-4 rounded-2xl bg-gradient-to-br from-yellow-500 to-red-500 flex items-center justify-center">
+                <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                </svg>
+              </div>
+              <h2 className="text-xl font-semibold text-zinc-900 dark:text-white mb-2">Generate Pokemon Data</h2>
+              <p className="text-zinc-500 dark:text-zinc-400 max-w-sm">
+                Enter a Pokemon name to get structured data with abilities
+              </p>
+            </div>
+          )}
+
+          {isLoading && (
+            <div className="flex flex-col items-center justify-center h-[50vh]">
+              <div className="w-32 h-32 rounded-full bg-gradient-to-br from-yellow-500 to-red-500 flex items-center justify-center animate-pulse">
+                <svg className="w-16 h-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                </svg>
+              </div>
+              <p className="mt-4 text-zinc-500 dark:text-zinc-400">Generating Pokemon data...</p>
+            </div>
+          )}
+
+          {object && object.length > 0 && !isLoading && (
+            <div className="space-y-4">
+              {object.map((poke, index) => (
+                <div key={index} className="bg-white dark:bg-zinc-800 rounded-2xl border border-zinc-200 dark:border-zinc-700 p-6 shadow-sm">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-500 to-red-500 flex items-center justify-center">
+                      <span className="text-white font-bold">{index + 1}</span>
+                    </div>
+                    <h2 className="text-xl font-bold text-zinc-900 dark:text-white">{poke?.name}</h2>
+                  </div>
+                  {poke?.abilities && poke.abilities.length > 0 && (
+                    <div>
+                      <h3 className="text-sm font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-3">Abilities</h3>
+                      <div className="flex flex-wrap gap-2">
+                        {poke.abilities.map((ability, abilityIndex) => (
+                          <span
+                            key={abilityIndex}
+                            className="px-3 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 rounded-full text-sm font-medium"
+                          >
+                            {ability}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
-      </form>
+      </main>
+
+      {/* Input Area */}
+      <footer className="sticky bottom-0 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-sm border-t border-zinc-200 dark:border-zinc-800">
+        <div className="max-w-3xl mx-auto px-4 py-4">
+          <form onSubmit={handleSubmit} className="flex items-end gap-3">
+            <div className="flex-1">
+              <input
+                type="text"
+                value={pokemon}
+                onChange={(e) => setPokemon(e.target.value)}
+                placeholder="Enter a Pokemon name (e.g., Pikachu)"
+                disabled={isLoading}
+                className="w-full px-4 py-3 bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-600 rounded-xl text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              />
+            </div>
+            {isLoading && stop && (
+              <button
+                type="button"
+                onClick={stop}
+                className="px-4 py-3 bg-red-500 hover:bg-red-600 text-white font-medium rounded-xl transition-colors"
+              >
+                Stop
+              </button>
+            )}
+            <button
+              type="submit"
+              disabled={isLoading || !pokemon.trim()}
+              className="px-6 py-3 bg-gradient-to-r from-yellow-500 to-red-500 hover:from-yellow-600 hover:to-red-600 text-white font-medium rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isLoading ? "Generating..." : "Generate"}
+            </button>
+          </form>
+        </div>
+      </footer>
     </div>
   );
 }
