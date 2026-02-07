@@ -32,22 +32,31 @@ export const supportTicketSchema = z.object({
     .describe("Platform or environment where the issue occurs"),
 });
 
-export const resumeSchema = z.object({
+export const projectReportSchema = z.object({
+  projectName: z
+    .string()
+    .describe("Name of the project"),
+  status: z
+    .string()
+    .describe("Project status: On Track, At Risk, Delayed, or Completed"),
   summary: z
     .string()
-    .describe("Professional summary, 2-3 sentences"),
-  skills: z
+    .describe("Executive summary of current project state, 3-4 sentences"),
+  milestones: z
     .string()
-    .describe("Comma-separated list of key skills"),
-  experienceHighlights: z
+    .describe("Key milestones with status, each on a new line starting with •"),
+  blockers: z
     .string()
-    .describe("3 bullet points of experience highlights, separated by newlines"),
-  education: z
+    .describe("Current risks or blockers, each on a new line starting with •"),
+  nextSteps: z
     .string()
-    .describe("Education background"),
-  certifications: z
+    .describe("Planned next actions, each on a new line starting with •"),
+  deadline: z
     .string()
-    .describe("Relevant certifications, comma-separated. Use 'None' if not applicable"),
+    .describe("Project deadline or target date"),
+  teamSize: z
+    .string()
+    .describe("Number of team members involved"),
 });
 
 export const emailSchema = z.object({
@@ -63,5 +72,5 @@ export const emailSchema = z.object({
 
 export type JobPost = z.infer<typeof jobPostSchema>;
 export type SupportTicket = z.infer<typeof supportTicketSchema>;
-export type Resume = z.infer<typeof resumeSchema>;
+export type ProjectReport = z.infer<typeof projectReportSchema>;
 export type Email = z.infer<typeof emailSchema>;

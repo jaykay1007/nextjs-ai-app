@@ -3,7 +3,7 @@ import { anthropic } from "@ai-sdk/anthropic";
 import {
   jobPostSchema,
   supportTicketSchema,
-  resumeSchema,
+  projectReportSchema,
   emailSchema,
 } from "./schema";
 
@@ -11,43 +11,54 @@ const useCaseConfig = {
   jobPost: {
     schema: jobPostSchema,
     systemPrompt: `You are an assistant that generates structured job post data from natural language.
-Guidelines:
-- Keep the description concise and professional (2-3 sentences).
-- Skills should be a comma-separated list of relevant technologies.
-- Experience should be a short text (e.g., "3+ years").
-- CRITICAL: If information is NOT mentioned or cannot be confidently inferred, return an EMPTY STRING "" for that field. NEVER use placeholders like "<UNKNOWN>", "N/A", "TBD", "Not specified", or similar.
-- Only infer values when the context strongly implies them (e.g., "React developer" implies skills like React, JavaScript).
+
+CRITICAL RULE — RETURN "" (empty string) for ANY field whose value is NOT explicitly stated in the user's input. Do NOT guess, infer, or fabricate data.
+- "location": ONLY fill if the user explicitly names a city/place. Otherwise return "".
+- "experience": ONLY fill if the user explicitly states years/level. Otherwise return "".
+- "skills": You MAY extract skills that are directly implied by the job role mentioned (e.g., "React developer" → React, JavaScript, HTML, CSS, Redux, etc.). Do NOT invent unrelated skills.
+- "title": Generate a professional title based on what the user described.
+- "description": Write 4-5 concise, professional sentences based ONLY on what the user said.
+- NEVER use placeholders like "<UNKNOWN>", "N/A", "TBD", "Not specified". Use "" instead.
 - Use a professional and neutral tone suitable for job portals.`,
   },
   supportTicket: {
     schema: supportTicketSchema,
     systemPrompt: `You are an assistant that generates structured support ticket data from natural language.
-Guidelines:
-- Identify the correct category from the issue description.
-- Write a clear, concise description.
-- Break down steps to reproduce using → as separator.
-- Assess priority based on severity (crashes = High/Critical, UI issues = Medium, feature requests = Low).
-- Identify the platform if mentioned.
-- CRITICAL: If information is NOT mentioned or cannot be confidently inferred, return an EMPTY STRING "" for that field. NEVER use placeholders like "<UNKNOWN>", "N/A", "TBD", "Not specified", or similar.`,
+
+CRITICAL RULE — RETURN "" (empty string) for ANY field whose value is NOT explicitly stated in the user's input. Do NOT guess, infer, or fabricate data.
+- "category": Identify from the issue description if clearly implied.
+- "description": Write a clear, concise description based ONLY on what the user said.
+- "stepsToReproduce": ONLY fill if the user describes reproduction steps. Use → as separator. Otherwise return "".
+- "priority": Assess from severity IF the user describes impact (crashes = High/Critical, UI = Medium, feature = Low). Otherwise return "".
+- "platform": ONLY fill if the user explicitly mentions a platform/device. Otherwise return "".
+- NEVER use placeholders like "<UNKNOWN>", "N/A", "TBD", "Not specified". Use "" instead.`,
   },
-  resume: {
-    schema: resumeSchema,
-    systemPrompt: `You are an assistant that generates structured resume/profile data from natural language.
-Guidelines:
-- Write a professional summary in first person.
-- Extract relevant skills as a comma-separated list.
-- Generate 3 realistic experience highlight bullet points, each on a new line starting with •.
-- CRITICAL: If information is NOT mentioned or cannot be confidently inferred, return an EMPTY STRING "" for that field. NEVER use placeholders like "<UNKNOWN>", "N/A", "TBD", "Not specified", "None", or similar.`,
+  projectReport: {
+    schema: projectReportSchema,
+    systemPrompt: `You are an assistant that generates structured project status report data from natural language. This is used by project managers and delivery heads.
+
+CRITICAL RULE — RETURN "" (empty string) for ANY field whose value is NOT explicitly stated in the user's input. Do NOT guess, infer, or fabricate data.
+- "projectName": Generate a clear project name from what the user described.
+- "status": ONLY fill if the user explicitly indicates progress status (on track, delayed, etc.). Otherwise return "".
+- "summary": Write a concise executive summary (3-4 sentences) based ONLY on what the user said.
+- "milestones": ONLY fill if the user mentions specific milestones or deliverables. Each on a new line with •. Otherwise return "".
+- "blockers": ONLY fill if the user mentions risks, blockers, or issues. Each on a new line with •. Otherwise return "".
+- "nextSteps": Generate logical next actions based on what the user described. Each on a new line with •.
+- "deadline": ONLY fill if the user explicitly states a date or timeline. Otherwise return "".
+- "teamSize": ONLY fill if the user explicitly states team size. Otherwise return "".
+- NEVER use placeholders like "<UNKNOWN>", "N/A", "TBD", "Not specified". Use "" instead.`,
   },
   email: {
     schema: emailSchema,
     systemPrompt: `You are an assistant that generates structured email data from natural language.
-Guidelines:
-- Write a clear, appropriate subject line.
-- Compose a professional email body with proper greeting and sign-off.
-- Determine the appropriate tone from context.
-- Suggest a clear next action for the recipient.
-- CRITICAL: If information is NOT mentioned or cannot be confidently inferred, return an EMPTY STRING "" for that field. NEVER use placeholders like "<UNKNOWN>", "N/A", "TBD", "Not specified", or similar.`,
+
+CRITICAL RULE — RETURN "" (empty string) for ANY field whose value is NOT explicitly stated in the user's input. Do NOT guess, infer, or fabricate data.
+- "to": ONLY fill if the user explicitly states a recipient name/email. Otherwise return "".
+- "subject": Generate a clear subject line based on what the user described.
+- "body": Compose a professional email body based ONLY on what the user said. Include greeting and sign-off.
+- "tone": Determine from context if the user implies formality. Otherwise return "".
+- "nextAction": Suggest a next action ONLY if the user implies one. Otherwise return "".
+- NEVER use placeholders like "<UNKNOWN>", "N/A", "TBD", "Not specified". Use "" instead.`,
   },
 } as const;
 
@@ -72,7 +83,7 @@ export async function POST(req: Request) {
     const result = await generateObject({
       model: anthropic("claude-3-haiku-20240307"),
       system: config.systemPrompt,
-      prompt: `User input: "${prompt}"`,
+      prompt: `User input: "${prompt}"\n\nRemember: ONLY use information explicitly present in the user input above. For any field not directly stated, return "".`,
       schema: config.schema,
     });
 
