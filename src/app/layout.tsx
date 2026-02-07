@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Next.js AI Application | Quarterly Showcase",
+  title: "AI Form Autofill",
   description: "A comprehensive Next.js application demonstrating advanced AI integrations including chat, tool calling, multi-modal processing, structured outputs, and real-time streaming.",
 };
 
